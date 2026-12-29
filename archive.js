@@ -90,8 +90,8 @@ function sourceSection(x){
 }
 function archivePane(){
  const a=rows.filter(x=>x.type==='工作對話')
- return '<p class="intro">收錄對話摘要、17 段歷史文字及附件索引。可搜尋提案段落、檔名和網址。外部連結可能需要原帳號權限。</p><div class="tools filters">'+btn('搜尋內文','searchBox()','btn','search')+btn('新增對話','addChat()','btn','plus')+'</div><div class="tiles">'+a.map(x=>{
+ return '<p class="intro">收錄對話摘要、17 段歷史文字及附件索引。可搜尋提案段落、檔名和網址。外部連結可能需要原帳號權限。</p><div class="tools filters">'+btn('搜尋內文','searchBox()','btn','search')+'</div><div class="tiles">'+a.map(x=>{
  let src=sources[x.src]
- return '<article class="panel"><div class="line"><h2>'+I('file')+esc(x.title)+'</h2></div><p class="desc">'+esc(x.body)+'</p>'+(src?'<small>'+src.excerpts.length+' 段文字　'+src.files.length+' 個檔名　'+(src.provided.length+src.links.length)+' 個連結</small>':'')+'<div class="tools" style="margin-top:14px">'+btn('展開紀錄',"show('"+x.id+"')",'primary')+ext(x.url,'原對話')+'</div></article>'
+ return '<article class="panel"><div class="line"><h2>'+I('file')+esc(x.title)+'</h2></div><p class="desc">'+esc(x.body)+'</p>'+(src?'<small>'+src.excerpts.length+' 段文字　'+src.files.length+' 個檔名　'+(src.provided.length+src.links.length)+' 個連結</small>':'')+'<div class="tools" style="margin-top:14px">'+btn('展開紀錄',"show('"+x.id+"')",'primary')+btn('資源 '+assetsFor(x).length,"filterAssets('chat','"+x.id+"')",'btn','folder')+ext(x.url,'原對話')+'</div></article>'
  }).join('')+'</div>'
 }
