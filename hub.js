@@ -13,33 +13,33 @@ function utilities(){
  pop('工作空間選項','<div class="utilities">'+btn('匯出與備份','backup()','nav','down')+btn('異動紀錄與回收區','go(7,1)','nav','history')+btn('歷史工作與一般任務','go(3,2)','nav','task')+btn('財務紀錄','go(6)','nav','money')+'</div>')
 }
 function newPlan(){edit('','','','競賽')}
-function switchHome(n){
- mode=n
- const date=overviewRows().find(x=>x.due&&(n===1||!over(x)))?.due||overviewRows().find(x=>x.due)?.due||today()
- month=date.slice(0,7)
- if(window.history)window.history.replaceState(null,'','#overview/'+n)
+function switchHome(n=0){
+ mode=0
+ month=(activePlans().find(x=>x.due&&!over(x))?.due||today()).slice(0,7)
+ if(window.history)window.history.replaceState(null,'','#overview/0')
  render()
 }
-function overviewRows(){
- return (mode===1?plans().filter(applied).sort((a,b)=>(b.due||'').localeCompare(a.due||'')):activePlans())
-}
-function scheduleRows(){return page===0?overviewRows():plans().filter(x=>stateOf(x)<=2)}
+function overviewRows(){return plans().filter(x=>stateOf(x)!==3).sort(dueSort)}
+function scheduleRows(){return overviewRows().filter(x=>x.due||x.date||x.start)}
 const isSent=x=>applied(x)&&x.status==='已投稿'
 const stepLabel=x=>isSent(x)?'已投件':x.status
 function jumpToPlan(id){
  const x=by(id),d=x.due||x.start||x.date
  if(!d)return show(id)
  month=d.slice(0,7);render()
- $('#schedule').scrollIntoView?.({block:'start',behavior:'smooth'})
+ jumpGroup('schedule')
 }
+function jumpGroup(id){$('#'+id)?.scrollIntoView?.({block:'start',behavior:'smooth'})}
 function home(){
- const a=overviewRows(),done=mode===1
- const toggle=[['投件中',activePlans().length],['已投件',plans().filter(applied).length]].map(([name,n],i)=>btn(name+' <span>'+n+'</span>','switchHome('+i+')',mode===i?'current':'')).join('')
+ const a=overviewRows()
+ const groups=[2,1,4].map(n=>({n,items:a.filter(x=>stateOf(x)===n)}))
+ const jumps=groups.map(({n,items})=>btn(categories[n]+' <b>'+items.length+'</b>',"jumpGroup('group"+n+"')",'groupJump bucket'+n)).join('')
  return `<section class="hero overviewBanner"><div class="sunLine">SHANMATE　/　揪山心</div><h1>專案總覽</h1></section>
- <section class="panel homeList"><div class="line"><h2>${I('task')}待辦清單</h2><div class="switchSM">${toggle}</div></div>
- ${a.map(x=>`<div class="planLine"><button class="date" title="查看時程" onclick="jumpToPlan('${x.id}')">${x.due?'<small>'+Number(x.due.slice(5,7))+' 月</small>'+x.due.slice(8,10):I('cup')}</button><button class="planTitle" onclick="show('${x.id}')"><span><b>${esc(x.title)}</b><small>${esc([x.type,x.due?'截止 '+fmt(x.due):'截止日未提供',x.owner].filter(Boolean).join(' · '))}</small></span></button>
- ${done?st(x):`<div class="planState">${st(x)}${x.due?countdown(x):''}</div>`}${ico('pen','編輯投件',"edit('"+x.id+"')")}</div>`).join('')||empty(done?'沒有已投件紀錄':'目前沒有投件中的計畫')}
- </section><div id="schedule"><div class="line sectionTitle"><h2>${I(viewSM==='gantt'?'gantt':'cal')}投件時程</h2><div class="switchSM">${btn('甘特圖',"viewSM='gantt';render()",viewSM==='gantt'?'current':'')}${btn('行事曆',"viewSM='month';render()",viewSM==='month'?'current':'')}</div></div>
+ <div class="overviewBar">${jumps}${btn('投件時程',"jumpGroup('schedule')",'groupJump','cal')}${btn('新增投件','newPlan()','primary push','plus')}</div>
+ ${groups.map(({n,items})=>`<section class="homeGroup" id="group${n}"><div class="line sectionTitle"><h2>${I(n===1?'cup':n===2?'task':'search')}${categories[n]} <small>${items.length} 件</small></h2>${btn('管理投件','go(2,'+n+')','link','arrow')}</div>
+ ${n===4?'<p class="conditionHelp">先核對申請資格，再勾選已查明的事項。勾選只記錄查核進度，投件狀態可在右側選單調整。</p>':''}
+ ${planContent(items)}</section>`).join('')}
+ <div id="schedule"><div class="line sectionTitle"><h2>${I(viewSM==='gantt'?'gantt':'cal')}投件時程</h2><div class="switchSM">${btn('甘特圖',"viewSM='gantt';render()",viewSM==='gantt'?'current':'')}${btn('行事曆',"viewSM='month';render()",viewSM==='month'?'current':'')}</div></div>
  ${viewSM==='gantt'?gantt():calendar()}</div>`
 }
 const product=[
@@ -72,10 +72,10 @@ function dropPlan(e,n){
  if(id)return movePlan(id,n)
 }
 function submissions(){
- const a=plans()
+ const a=plans().filter(x=>!onlyStrategy||strategy[x.id])
  return `<div class="line planNav"><div class="tools">${[0,...planOrder].map(i=>btn(categories[i]+' <small>'+(i?a.filter(x=>stateOf(x)===i).length:a.length)+'</small>','go(2,'+i+')','tog '+(mode===i?'on':''))).join('')}</div>
  <div class="switchSM">${btn('清單','boardMode=false;render()',!boardMode?'current':'','list')}${btn('看板','boardMode=true;render()',boardMode?'current':'','board')}</div></div>
- <div class="tools filters"><input type="search" placeholder="搜尋計畫或競賽" aria-label="搜尋投件" value="${esc(planSearch)}" oninput="planSearch=this.value;paintPlans()">
- ${sel(topics.slice(1,4),planKind,'planKind','全部類型')}${planSelector()}</div><div id="plansView">${planContent()}</div>`
+ <div class="tools filters"><input type="search" placeholder="搜尋計畫、投件條件…" aria-label="搜尋投件" value="${esc(planSearch)}" oninput="planSearch=this.value;paintPlans()">
+ ${sel(topics.slice(1,4),planKind,'planKind','全部類型')}${planSelector()}<div class="sourceFilter"><label><input type="checkbox" ${onlyStrategy?'checked':''} onchange="onlyStrategy=this.checked;render()">只看 12/28 盤點</label><a class="sourceJump" href="${strategyUrl}" target="_blank" rel="noopener noreferrer">查看原文 ${I('arrow')}</a></div></div><div id="plansView">${planContent()}</div>`
 }
 function paintPlans(){$('#plansView').innerHTML=planContent()}

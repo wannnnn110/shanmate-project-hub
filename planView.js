@@ -31,31 +31,32 @@ function reviewProgress(x){
 }
 function dateIcon(x){
  const d=x.due
- return d?`<span class="dateStamp"><b>${d.slice(0,4)} · ${Number(d.slice(5,7))} 月</b><strong>${d.slice(8,10)}</strong></span>${d.slice(11)?'<small>'+esc(d.slice(11))+'</small>':''}`:I('cal')+'<small>待公告</small>'
+ return d?`<span class="dateStamp"><b>${d.slice(0,4)} · ${Number(d.slice(5,7))} 月</b><strong>${d.slice(8,10)}</strong></span>${d.slice(11)?'<small>'+esc(d.slice(11))+'</small>':''}`:I('cal')+'<small>'+(x.id==='cf'?'常態申請':x.id==='ntu'?'滾動收件':applied(x)?'日期待補':'待公告')+'</small>'
 }
-function planContent(){
- let a=plans().filter(x=>(!mode||stateOf(x)===mode)&&(!planKind||x.type===planKind)&&(!tagChoice||x.tags?.includes(tagChoice))&&[x.title,x.brief,x.body,x.official,x.owner,...(x.review||[]),...(x.tags||[])].join(' ').toLowerCase().includes(planSearch.trim().toLowerCase()))
+function planContent(groupRows){
+ const inline=Array.isArray(groupRows)
+ let a=inline?[...groupRows]:plans().filter(x=>(!onlyStrategy||strategy[x.id])&&(!mode||stateOf(x)===mode)&&(!planKind||x.type===planKind)&&(!tagChoice||x.tags?.includes(tagChoice))&&[x.title,x.brief,x.body,x.official,x.owner,conditionText(x),...(x.review||[]),...(x.tags||[])].join(' ').toLowerCase().includes(planSearch.trim().toLowerCase()))
  if(sortDue)a.sort((x,y)=>!x.due?(!y.due?0:1):!y.due?-1:sortDue*x.due.localeCompare(y.due))
  function row(x){
   const open=`show('${x.id}')`,extra=stateOf(x)===4?reviewProgress(x):stepLabel(x)===categories[stateOf(x)]?'':stepLabel(x)
   return `<article class="entry" data-case="${x.id}" draggable="true" ondragstart="draggedPlan='${x.id}';event.dataTransfer.setData('text/plain',draggedPlan)" ondragend="draggedPlan=''">
-  <button class="deadlineIcon" title="${esc(x.due?fmt(x.due):'未提供截止日')}" onclick="${open}">${dateIcon(x)}</button>
+  <button class="deadlineIcon" title="${esc(x.due?fmt(x.due):'未提供截止日')}" onclick="${inline?"jumpToPlan('"+x.id+"')":open}">${dateIcon(x)}</button>
   <button class="entryTitle" onclick="${open}"><b>${esc(x.title)}</b><span class="tags">${tagHTML(x)}</span></button>
   <button class="brief" onclick="${open}">${esc(x.brief||'尚未填寫簡介')}</button>
   <div class="statusCell">${planSelect(x)}${extra?'<small>'+esc(extra)+'</small>':''}</div>
-  <div class="siteCell">${siteAnchor(x)}${ico('pen','編輯 '+esc(x.title),"edit('"+x.id+"')")}</div></article>`
+  <div class="siteCell">${siteAnchor(x)}${ico('pen','編輯 '+esc(x.title),"edit('"+x.id+"')")}</div>${stateOf(x)===4&&(inline||mode===4&&!boardMode)?conditionsHTML(x,true):''}</article>`
  }
- if(boardMode)return '<div class="caseBoard">'+planOrder.map(n=>`<section class="lane" ondragover="event.preventDefault();this.classList.add('dragIn')" ondragleave="if(!this.contains(event.relatedTarget))this.classList.remove('dragIn')" ondrop="dropPlan(event,${n})"><h3>${categories[n]}　${a.filter(x=>stateOf(x)===n).length}</h3>${a.filter(x=>stateOf(x)===n).map(row).join('')||empty('拖曳投件到這裡')}</section>`).join('')+'</div>'
- return `<section class="caseTable"><div class="entry caseHead">${btn('截止時間'+(sortDue===1?' ↑':sortDue===-1?' ↓':''),'sortDue=sortDue===1?-1:sortDue===-1?0:1;paintPlans()','','cal')}<span>計畫 / 獎賽</span><span>簡介</span><span>投件狀態</span><span>官網</span></div>${a.map(row).join('')||empty('沒有符合條件的投件')}</section>`
+ if(!inline&&boardMode)return '<div class="caseBoard">'+planOrder.map(n=>`<section class="lane" ondragover="event.preventDefault();this.classList.add('dragIn')" ondragleave="if(!this.contains(event.relatedTarget))this.classList.remove('dragIn')" ondrop="dropPlan(event,${n})"><h3>${categories[n]}　${a.filter(x=>stateOf(x)===n).length}</h3>${a.filter(x=>stateOf(x)===n).map(row).join('')||empty('拖曳投件到這裡')}</section>`).join('')+'</div>'
+ return `<section class="caseTable"><div class="entry caseHead">${btn('截止時間'+(sortDue===1?' ↑':sortDue===-1?' ↓':''),'sortDue=sortDue===1?-1:sortDue===-1?0:1;page===0?render():paintPlans()','','cal')}<span>計畫 / 獎賽</span><span>簡介</span><span>投件狀態</span><span>官網</span></div>${a.map(row).join('')||empty('沒有符合條件的投件')}</section>`
 }
 function planSelector(){
  const tags=unique(plans().flatMap(x=>x.tags||[])).sort((a,b)=>a.localeCompare(b,'zh-TW'))
- return sel(tags,tagChoice,'tagChoice','全部標籤')+btn('清除篩選',"tagChoice=planSearch=planKind='';sortDue=0;render()",'link')
+ return sel(tags,tagChoice,'tagChoice','全部標籤')+btn('清除篩選',"tagChoice=planSearch=planKind='';sortDue=0;onlyStrategy=false;render()",'link')
 }
-function toggleReview(id,i){
+function toggleReview(id,i,inline=false){
  const x=by(id),done=new Set(x.reviewDone||[])
  done.has(i)?done.delete(i):done.add(i)
- return change({...x,reviewDone:[...done]},false,true)
+ return change({...x,reviewDone:[...done]},false,!inline)
 }
 function planDetail(x){
  const id=x.id,pending=stateOf(x)===4,links=assetsFor(x),children=rows.filter(y=>y.ref===id&&!docType(y)&&!chatType(y)),source=sourceSection(x)
@@ -74,7 +75,7 @@ function planDetail(x){
  ${property('flag','目前進度',esc([stepLabel(x),x.owner,x.date?'紀錄 '+fmt(x.date):'',x.percent!==''&&x.percent!=null?x.percent+'%':''].filter(Boolean).join(' · ')))}
  ${property('folder','關聯資源',btn(links.length+' 份',"filterAssets('plan','"+id+"')",'link')+btn('加入資源',"newResource('"+id+"')",'link','plus'))}
  </div>
- ${pending?reviews:''}
+ ${pending?conditionsHTML(x):''}${strategyNote(x)}
  ${x.check?.length?section('執行清單 · '+(x.done?.length||0)+' / '+x.check.length,checkList(x.check,x.done,'tick'),stateOf(x)===2):''}
  ${section('提案內容與原文',proposal,applied(x))}
  ${section('相關文件與工作對話',connectionsView(x)+source+(children.length?items(children):'')+(by(x.ref)?item(by(x.ref)):''))}

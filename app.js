@@ -28,7 +28,7 @@ function toast(t){clearTimeout(tm);$('#toast').textContent=t;$('#toast').hidden=
 async function init(){
  try{if(local){data=JSON.parse(localStorage.shanmate||'null')||data}
  else{let r=await fetch('/api',{cache:'no-store'});if(!r.ok)throw Error();rev=r.headers.get('etag')||'';data=(await r.json())||data}
- data=migrate(mergeLibrary(upgrade(data)));rows=data.rows;setRoute();month=(page===0&&mode===1?overviewRows().find(x=>x.due)?.due||today():activePlans().find(x=>x.due&&!over(x))?.due||today()).slice(0,7);ready=true
+ data=migrate(mergeLibrary(upgrade(data)));rows=data.rows;setRoute();month=(activePlans().find(x=>x.due&&!over(x))?.due||today()).slice(0,7);ready=true
   }catch{ready=false;data=migrate(mergeLibrary(upgrade(data)));rows=data.rows;setRoute()}
  render()
 }
@@ -54,7 +54,7 @@ function setRoute(){
  const i=routes.indexOf(slug)
  if(i>=0){page=i;mode=Number.isInteger(+tab)&&+tab>=0&&+tab<([2,1,5,5,2,2,1,4,1][page])?+tab:0}
 }
-function go(p,m=0,g=''){scopeSM='';if(p!==2||page!==2){planSearch=planKind=tagChoice='';sortDue=0}if(p!==5)clearAssets();if(window.history)window.history.replaceState(null,'','#'+routes[p]+'/'+m);page=p;mode=m;group=g;query=filter=person='';document.body.classList.remove('menu');dlg.close();if(p===0)switchHome(m);else render();window.scrollTo(0,0)}
+function go(p,m=0,g=''){scopeSM='';if(p!==2||page!==2){planSearch=planKind=tagChoice='';sortDue=0;onlyStrategy=false}if(p!==5)clearAssets();if(window.history)window.history.replaceState(null,'','#'+routes[p]+'/'+m);page=p;mode=m;group=g;query=filter=person='';document.body.classList.remove('menu');dlg.close();if(p===0)switchHome(m);else render();window.scrollTo(0,0)}
 if(window.addEventListener)window.addEventListener('hashchange',()=>{setRoute();go(page,mode)})
 function panel(title,icon,content,more=''){return '<section class="panel"><div class="line"><h2>'+I(icon)+title+'</h2>'+more+'</div>'+content+'</section>'}
 function item(x,d=false){
@@ -76,7 +76,7 @@ function calendar(){
  if(page===4&&mode===1)return gantt()
  let [y,m]=month.split('-').map(Number),n=new Date(y,m,0).getDate(),k=new Date(y,m-1,1).getDay()
  let s=calendarTabs()+'<div class="panel calendar"><div class="line">'+ico('left','上個月','shift(-1)')+'<h2>'+y+' 年 '+m+' 月</h2>'+ico('right','下個月','shift(1)')+'</div><div class="cal">'+[...'日一二三四五六'].map(t=>'<center>'+t+'</center>').join('')
- for(let j=1-k;j<=Math.ceil((n+k)/7)*7-k;j++){let day=month+'-'+String(j).padStart(2,'0');s+='<div class="day">'+(j<1||j>n?'':btn(j,"edit('', '"+day+"','','競賽')",today()===day?'badge':'')+scheduleRows().filter(x=>((x.start===day||x.due?.startsWith(day))&&!['暫緩','不申請'].includes(x.status))||x.date===day).sort(dueSort).map(x=>btn((x.due?.startsWith(day)?(x.due.slice(11)||'當日')+' ':x.start===day?'開始 ':'紀錄 ')+esc(x.title),"show('"+x.id+"')",'event '+(closed(x)?'gray':''))).join(''))+'</div>'}
+ for(let j=1-k;j<=Math.ceil((n+k)/7)*7-k;j++){let day=month+'-'+String(j).padStart(2,'0');s+='<div class="day">'+(j<1||j>n?'':btn(j,"edit('', '"+day+"','','競賽')",today()===day?'badge':'')+scheduleRows().filter(x=>((x.start===day||x.due?.startsWith(day))&&!['暫緩','不申請'].includes(x.status))||x.date===day).sort(dueSort).map(x=>btn((x.due?.startsWith(day)?(x.due.slice(11)||'當日')+' ':x.start===day?'開始 ':'紀錄 ')+esc(x.title),"show('"+x.id+"')",'event '+(stateOf(x)===4?'assessing':closed(x)?'gray':''))).join(''))+'</div>'}
  return s+'</div></div><div class="tools">'+btn('本月','month=today().slice(0,7);render()')+btn('匯出投件截止日','ics()')+'<small>點日期可新增投件。時間採台灣時區。</small></div>'
 }
 function shift(n){let [a,b]=month.split('-').map(Number);month=new Date(Date.UTC(a,b-1+n,1)).toISOString().slice(0,7);render()}

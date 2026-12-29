@@ -34,8 +34,8 @@ function bandSM(x,first,limit){
  const label=`${hint?hint[1]+' '+short(start)+' → ':point?'':short(start)+' – '}${short(end)}${x.due?.slice(11)?' '+x.due.slice(11):''}`
  const bar=point?'':`<span class="duration ${hint?'estimated':''} ${lo<first?'leftOpen':''} ${hi>=limit?'rightOpen':''}" style="left:${(l-first)*day}%;width:${(r-l)*day}%"><span style="width:${Math.max(0,Math.min(100,((hi-lo+1)*(pc||0)+100*(lo-l))/(r-l)))}%"></span></span>`
  const mark=hi>=limit?'':`<i class="diamond ${!x.due?'circle':''}" style="left:${(hi-first+.5)*day}%"></i>`
- return `<div class="gRow ${closed(x)?'archived':x.status==='受阻'?'blocked':x.focus?'focus':''}">
- <div class="gName"><button onclick="show('${x.id}')" title="${desc}"><b>${esc(x.title)}</b><small>${esc([x.owner,stepLabel(x),pc==null?'':pc+'%'].filter(Boolean).join(' · '))}</small></button>
+ return `<div class="gRow ${stateOf(x)===4?'assessing':closed(x)?'archived':x.status==='受阻'?'blocked':x.focus?'focus':''}">
+ <div class="gName"><button onclick="show('${x.id}')" title="${desc}"><b>${esc(x.title)}</b><small>${esc([x.owner,stateOf(x)===4?categories[4]:stepLabel(x),pc==null?'':pc+'%'].filter(Boolean).join(' · '))}</small></button>
  <button class="pencil" title="編輯排程" aria-label="編輯 ${esc(x.title)} 排程" onclick="quickTime('${x.id}')">${I('pen')}</button></div>
  <button class="track" title="${desc}" aria-label="${desc}" onclick="show('${x.id}')">${bar}${mark}<small style="${hi-first<width*.52?'left:'+Math.max(0,(hi-first+.5)*day)+'%':'right:'+Math.max(0,(limit-hi-.5)*day)+'%'}">${label}</small></button></div>`
 }

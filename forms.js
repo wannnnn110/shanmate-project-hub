@@ -48,7 +48,7 @@ async function save(e,id){
  y.check=(y.check||"").split('\n').filter(x=>x.trim());y.done=y.check.map((t,i)=>o.done?.includes(o.check.indexOf(t))?i:-1).filter(i=>i>=0)
  if(file?.size){const upload=await uploadAttachment(file);if(!upload)return;y.file=upload}
  if(page===4||page===0)focusPeriod(y)
- if(page===2&&!id){mode=0;planSearch=planKind=''}
+ if(page===2&&!id){mode=0;planSearch=planKind=tagChoice='';onlyStrategy=false}
  await change({...o,...y,id:id||crypto.randomUUID()})
 }
 function removeRow(id){if(confirm('移至回收區？可從執行歷程還原。'))change(by(id),true)}
