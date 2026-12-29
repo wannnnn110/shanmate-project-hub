@@ -6,4 +6,4 @@ const html=read('index.html').replaceAll('LOGOPNG',()=>logo).replace('</style>',
 fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recursive:true})
 fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json')
 fs.writeFileSync('dist/server/index.js','const HTML='+JSON.stringify(html)+';\n'+read('server.mjs'))
-fs.writeFileSync('/workspace/ShanMate.html',html)
+fs.writeFileSync('dist/ShanMate.html',html)
