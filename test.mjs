@@ -91,7 +91,7 @@ const inspect=()=>{
   }
  }
 }
-for(const [page,count] of [2,1,4,5,2,2,1,4,1].entries()){
+for(const [page,count] of [2,1,5,5,2,2,1,4,1].entries()){
  for(let i=0;i<count;i++){run('go('+page+','+i+')');inspect()}
 }
 run('searchBox();results("隊友");quickTime("base")');inspect()
@@ -137,7 +137,7 @@ console.log("Portfolio, assets, multiple associations & archive migration passed
 run('go(2);boardMode=true;draggedPlan="mw";render()')
 await run('dropPlan({preventDefault(){}, currentTarget:{classList:{remove(){}}}},2)')
 assert.equal(run('stateOf(by("mw"))'),2)
-await run('movePlan("mw",3)')
+await run('movePlan("mw",4)')
 assert.equal(run('by("mw").status'),'待評估')
 run('go(5);newResource("eco")')
 assert.match(el('#modal').innerHTML,/value="eco" checked/)
@@ -158,3 +158,21 @@ assert.match(el('#modal').innerHTML,/新增投件/)
 const legacy=run('migrate({rows:[{...by("sat"),title:"edited",status:"待查證",body:"keep",comments:[{text:"keep me"}]}],log:[]}).rows[0]')
 assert.deepEqual([legacy.status,legacy.title,legacy.body,legacy.comments[0].text],['已投稿','edited','keep','keep me'])
 console.log("Drag/drop handlers, quick scheduling, document edit, deletion & legacy content passed")
+run('boardMode=false;go(2,4);render()')
+assert.equal(run('plans().filter(x=>stateOf(x)===4).length'),28)
+assert.ok(run('plans().every(x=>x.tags?.length>=2&&x.brief&&x.official.startsWith("https://")&&!x.official.includes("docs.google")&&x.review.length>=2)'))
+assert.match(el('main').innerHTML,/截止時間[\s\S]*計畫 \/ 獎賽[\s\S]*簡介/)
+assert.doesNotMatch(el('main').innerHTML,/data-case="sat"/)
+run('show("mw")')
+assert.equal(el('#modal').className,'caseDrawer')
+assert.match(el('#modal').innerHTML,/待確認項目/)
+await run('toggleReview("mw",0)')
+await run('init()')
+assert.equal(run('by("mw").reviewDone[0]'),0)
+run('go(2);tagChoice="需成立公司";render()')
+assert.ok(run('planContent().includes("SBIR")&&!planContent().includes("黑客松")'))
+run('tagChoice="";sortDue=1;render();plans().forEach(x=>show(x.id));edit("eco")');inspect()
+assert.match(el('#modal').innerHTML,/name="official"/)
+assert.match(el('#modal').innerHTML,/name="brief"/)
+assert.equal(run('enrichPlan({...by("eco"),tags:["自訂"],brief:"保留"}).tags.join()'),'自訂')
+console.log('43 official links, tags, summaries, checklist persistence and date columns passed')

@@ -1,10 +1,10 @@
 // Reference identifiers stay stable across reloads. Only add missing, never deleted, records.
 const confirmed=['hack','cht','sat','soc','eco']
 const docType=x=>x.type==='文件',chatType=x=>x.type==='工作對話'
-const categories=['全部','已投件','投件中','暫緩與不申請']
-const stateOf=x=>applied(x)?1:['待評估','待查證','不申請','暫緩','已完成'].includes(x.status)?3:2
+const categories=['全部','已投件','投件中','暫緩與不申請','待評估']
+const stateOf=x=>applied(x)?1:['待評估','待查證'].includes(x.status)?4:['不申請','暫緩','已完成'].includes(x.status)?3:2
 const activePlans=()=>rows.filter(x=>opp(x)&&stateOf(x)===2).sort(dueSort)
-const plans=()=>rows.filter(opp).sort((a,b)=>stateOf(a)-stateOf(b)||dueSort(a,b))
+const plans=()=>rows.filter(opp).sort((a,b)=>planOrder.indexOf(stateOf(a))-planOrder.indexOf(stateOf(b))||dueSort(a,b))
 const unique=a=>[...new Set(a.filter(Boolean))]
 const planNames={soc:'社企創業提案',cht:'中華電信',sat:'衛星數位應用',hack:'總統盃黑客松',eco:'環境關懷設計',base:'三重社創基地',young:'Young 飛',dream:'築夢工場'}
 const labelOf=x=>planNames[x.id]&&seed.find(y=>y.id===x.id)?.title===x.title?planNames[x.id]:x.title
@@ -105,5 +105,5 @@ function migrate(d){
    ...(x.id==='eco'&&JSON.stringify(x.check)===JSON.stringify(original.check)&&!x.done?.length?{check:['保存報名回執與送出版本','追蹤決審入圍名單']}:{}),
    ...(x.evidence&&x.evidence!==original?.evidence?{note:[x.note,x.evidence].filter(Boolean).join('\n')}:{})}
  })
- return {...d,organized:true,rows:[...current,...catalog.assets.filter(x=>!seen.has(x.id))]}
+ return {...d,organized:true,rows:[...current.map(enrichPlan),...catalog.assets.filter(x=>!seen.has(x.id))]}
 }

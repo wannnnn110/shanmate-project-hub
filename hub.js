@@ -1,6 +1,6 @@
 const navItems=[0,1,2,5,8]
 let boardMode=false,planSearch='',planKind='',viewSM='gantt'
-const buckets=['','已投件','投件中','暫緩與不申請']
+const buckets=categories
 const headerIcons={menuMore:'M4 12h.2m7.8 0h.2m7.8 0h.2',stack:'M3 7l9-4 9 4-9 4-9-4zm0 5l9 4 9-4M3 17l9 4 9-4',star:'M12 3l2.9 5.8 6.4.9-4.6 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4-4.6-4.6 6.4-.9z',list:'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5',board:'M3 4h18v16H3zM9 4v16M15 4v16',chat:'M4 4h16v13h-9l-6 4v-4H4zM8 9h8M8 13h5'}
 Object.assign(icons,headerIcons)
 function render(){
@@ -23,7 +23,7 @@ function switchHome(n){
 function overviewRows(){
  return (mode===1?plans().filter(applied).sort((a,b)=>(b.due||'').localeCompare(a.due||'')):activePlans())
 }
-function scheduleRows(){return page===0?overviewRows():plans().filter(x=>stateOf(x)!==3)}
+function scheduleRows(){return page===0?overviewRows():plans().filter(x=>stateOf(x)<=2)}
 const isSent=x=>applied(x)&&x.status==='已投稿'
 const stepLabel=x=>isSent(x)?'已投件':x.status
 function jumpToPlan(id){
@@ -58,12 +58,12 @@ function architecture(){
 }
 function movePlan(id,n){
  const x=by(id);if(!x||!opp(x)||stateOf(x)===+n)return
- const status=x.previousState&&stateOf({status:x.previousState})===+n?x.previousState:['','已投稿','準備中','暫緩'][+n]
+ const status=x.previousState&&stateOf({status:x.previousState})===+n?x.previousState:['','已投稿','準備中','暫緩','待評估'][+n]
  if(!status)return
- return change({...x,status,focus:false,previousState:x.status})
+ return change({...x,status,focus:false,previousState:x.status},false,dlg.open&&dlg.className==='caseDrawer')
 }
 function planSelect(x){
- return `<select class="movePlan bucket${stateOf(x)}" aria-label="移動 ${esc(x.title)}" onchange="movePlan('${x.id}',this.value)">${categories.slice(1).map((s,i)=>`<option value="${i+1}" ${stateOf(x)===i+1?'selected':''}>${s}</option>`).join('')}</select>`
+ return `<select class="movePlan bucket${stateOf(x)}" aria-label="移動 ${esc(x.title)}" onchange="movePlan('${x.id}',this.value)">${planOrder.map(k=>`<option value="${k}" ${stateOf(x)===k?'selected':''}>${categories[k]}</option>`).join('')}</select>`
 }
 let draggedPlan=''
 function dropPlan(e,n){
@@ -73,22 +73,9 @@ function dropPlan(e,n){
 }
 function submissions(){
  const a=plans()
- return `<div class="line planNav"><div class="tools">${categories.map((t,i)=>btn(t+' <small>'+(i?a.filter(x=>stateOf(x)===i).length:a.length)+'</small>','go(2,'+i+')','tog '+(mode===i?'on':''))).join('')}</div>
+ return `<div class="line planNav"><div class="tools">${[0,...planOrder].map(i=>btn(categories[i]+' <small>'+(i?a.filter(x=>stateOf(x)===i).length:a.length)+'</small>','go(2,'+i+')','tog '+(mode===i?'on':''))).join('')}</div>
  <div class="switchSM">${btn('清單','boardMode=false;render()',!boardMode?'current':'','list')}${btn('看板','boardMode=true;render()',boardMode?'current':'','board')}</div></div>
  <div class="tools filters"><input type="search" placeholder="搜尋計畫或競賽" aria-label="搜尋投件" value="${esc(planSearch)}" oninput="planSearch=this.value;paintPlans()">
- ${sel(topics.slice(1,4),planKind,'planKind','全部類型')}</div><div id="plansView">${planContent()}</div>`
+ ${sel(topics.slice(1,4),planKind,'planKind','全部類型')}${planSelector()}</div><div id="plansView">${planContent()}</div>`
 }
 function paintPlans(){$('#plansView').innerHTML=planContent()}
-function planContent(){
- const a=plans().filter(x=>(!mode||stateOf(x)===mode)&&(!planKind||x.type===planKind)&&[x.title,x.body,x.owner,...(x.tags||[])].join(' ').toLowerCase().includes(planSearch.trim().toLowerCase()))
- function row(x){
-  const count=assetsFor(x).length
-  return `<article class="proposal" draggable="true" ondragstart="draggedPlan='${x.id}';event.dataTransfer.setData('text/plain',draggedPlan)" ondragend="draggedPlan=''">
-  <button class="propTitle" onclick="show('${x.id}')"><b>${esc(x.title)}</b><small>${esc([x.type,stepLabel(x)!==buckets[stateOf(x)]?stepLabel(x):'',x.owner,...(x.tags||[])].filter(Boolean).join(' · '))}</small></button>
-  <span class="propDate">${x.due?fmt(x.due):'未排期'}</span>
-  ${btn(count+' 份',"filterAssets('plan','"+x.id+"')",'link','folder')}
-  ${planSelect(x)}${ico('pen','編輯 '+esc(x.title),"edit('"+x.id+"')")}</article>`
- }
- if(boardMode)return '<div class="board proposalBoard">'+[1,2,3].map(n=>`<section class="lane" ondragover="event.preventDefault();this.classList.add('dragIn')" ondragleave="if(!this.contains(event.relatedTarget))this.classList.remove('dragIn')" ondrop="dropPlan(event,${n})"><h3>${buckets[n]}　${a.filter(x=>stateOf(x)===n).length}</h3>${a.filter(x=>stateOf(x)===n).map(row).join('')||empty('拖曳投件到這裡')}</section>`).join('')+'</div>'
- return `<div class="panel proposalTable"><div class="proposal tableHead"><span>計畫 / 獎賽</span><span>截止時間</span><span>資源</span><span>投件狀態</span></div>${a.map(row).join('')||empty('沒有符合條件的投件')}</div>`
-}

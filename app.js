@@ -41,7 +41,8 @@ async function change(x,del=false,stay=false){
  try{
  if(local)localStorage.shanmate=JSON.stringify(d)
  else{let r=await fetch('/api',{method:'PUT',headers:{'content-type':'application/json','if-match':rev||'new'},body:JSON.stringify(d)});if(!r.ok)throw Error(r.status===409?'另一個視窗已更新。請保留輸入內容並重新整理。':'儲存失敗，請確認連線或資料大小。');rev=r.headers.get('etag')}
- data=d;rows=d.rows;if(batch)chosen.clear();if(del)chosen.delete(x.id);dlg.close();render();if(stay)show(x.id);else toast('已'+action+' · '+(local?'此瀏覽器':'雲端同步完成'))
+ const previousTop=dlg.scrollTop,opened=stay&&dlg.className==='caseDrawer'?[...(dlg.querySelectorAll?.('.subnote[open]')||[])].map(el=>el.querySelector('summary').textContent.split(' · ')[0]):[]
+ data=d;rows=d.rows;if(batch)chosen.clear();if(del)chosen.delete(x.id);dlg.close();render();if(stay){show(x.id);if(opp(x)){for(const el of dlg.querySelectorAll?.('.subnote')||[])el.open=opened.includes(el.querySelector('summary').textContent.split(' · ')[0]);dlg.scrollTop=previousTop}}else toast('已'+action+' · '+(local?'此瀏覽器':'雲端同步完成'))
  }catch(e){alert(e.message);render()}finally{busy=false}
 }
 const pill=(t,c='')=>'<span class="badge '+c+'">'+esc(t)+'</span>',st=x=>pill(stepLabel(x),({待評估:'gray',準備中:'gold',受阻:'red',待處理:'gray',入圍決選:'purple',已投稿:'blue',暫緩:'gray',未獲選:'gray'})[x.status]),countdown=x=>pill(over(x)?'已逾期':days(x)?'剩 '+days(x)+' 天':'今天截止',over(x)||days(x)<=3?'red':days(x)<=21?'gold':'')
@@ -51,9 +52,9 @@ const routes=['overview','goals','submissions','tasks','calendar','sources','fin
 function setRoute(){
  const [slug,tab]=String(location.hash||'').slice(1).split('/')
  const i=routes.indexOf(slug)
- if(i>=0){page=i;mode=Number.isInteger(+tab)&&+tab>=0&&+tab<([2,1,4,5,2,2,1,4,1][page])?+tab:0}
+ if(i>=0){page=i;mode=Number.isInteger(+tab)&&+tab>=0&&+tab<([2,1,5,5,2,2,1,4,1][page])?+tab:0}
 }
-function go(p,m=0,g=''){scopeSM='';if(p!==2||page!==2)planSearch=planKind='';if(p!==5)clearAssets();if(window.history)window.history.replaceState(null,'','#'+routes[p]+'/'+m);page=p;mode=m;group=g;query=filter=person='';document.body.classList.remove('menu');dlg.close();if(p===0)switchHome(m);else render();window.scrollTo(0,0)}
+function go(p,m=0,g=''){scopeSM='';if(p!==2||page!==2){planSearch=planKind=tagChoice='';sortDue=0}if(p!==5)clearAssets();if(window.history)window.history.replaceState(null,'','#'+routes[p]+'/'+m);page=p;mode=m;group=g;query=filter=person='';document.body.classList.remove('menu');dlg.close();if(p===0)switchHome(m);else render();window.scrollTo(0,0)}
 if(window.addEventListener)window.addEventListener('hashchange',()=>{setRoute();go(page,mode)})
 function panel(title,icon,content,more=''){return '<section class="panel"><div class="line"><h2>'+I(icon)+title+'</h2>'+more+'</div>'+content+'</section>'}
 function item(x,d=false){
