@@ -41,8 +41,8 @@ async function change(x,del=false,stay=false){
  try{
  if(local)localStorage.shanmate=JSON.stringify(d)
  else{let r=await fetch('/api',{method:'PUT',headers:{'content-type':'application/json','if-match':rev||'new'},body:JSON.stringify(d)});if(!r.ok)throw Error(r.status===409?'另一個視窗已更新。請保留輸入內容並重新整理。':'儲存失敗，請確認連線或資料大小。');rev=r.headers.get('etag')}
- const previousTop=dlg.scrollTop,opened=stay&&dlg.className==='caseDrawer'?[...(dlg.querySelectorAll?.('.subnote[open]')||[])].map(el=>el.querySelector('summary').textContent.split(' · ')[0]):[]
- data=d;rows=d.rows;if(batch)chosen.clear();if(del)chosen.delete(x.id);dlg.close();render();if(stay){show(x.id);if(opp(x)){for(const el of dlg.querySelectorAll?.('.subnote')||[])el.open=opened.includes(el.querySelector('summary').textContent.split(' · ')[0]);dlg.scrollTop=previousTop}}else toast('已'+action+' · '+(local?'此瀏覽器':'雲端同步完成'))
+ const expanded=dlg.hasAttribute?.("data-expanded"),previousTop=dlg.scrollTop,opened=stay&&dlg.className==='caseDrawer'?[...(dlg.querySelectorAll?.('.subnote[open]')||[])].map(el=>el.querySelector('summary').textContent.split(' · ')[0]):[]
+ data=d;rows=d.rows;if(batch)chosen.clear();if(del)chosen.delete(x.id);dlg.close();render();if(stay){show(x.id);if(opp(x)){if(expanded)togglePlanSize(dlg.querySelector(".sizeToggle"));for(const el of dlg.querySelectorAll?.('.subnote')||[])el.open=opened.includes(el.querySelector('summary').textContent.split(' · ')[0]);dlg.scrollTop=previousTop}}else toast('已'+action+' · '+(local?'此瀏覽器':'雲端同步完成'))
  }catch(e){alert(e.message);render()}finally{busy=false}
 }
 const pill=(t,c='')=>'<span class="badge '+c+'">'+esc(t)+'</span>',st=x=>pill(stepLabel(x),({待評估:'gray',準備中:'gold',受阻:'red',待處理:'gray',入圍決選:'purple',已投稿:'blue',暫緩:'gray',未獲選:'gray'})[x.status]),countdown=x=>pill(over(x)?'已逾期':days(x)?'剩 '+days(x)+' 天':'今天截止',over(x)||days(x)<=3?'red':days(x)<=21?'gold':'')

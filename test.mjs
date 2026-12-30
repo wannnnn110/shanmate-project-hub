@@ -216,3 +216,17 @@ run('go(0);viewSM="month";month="2027-01";render()')
 assert.match(el('main').innerHTML,/class="event assessing"/)
 inspect()
 console.log("Verified all 14 strategy decisions, 30 concurrent entries, 23 inline checklists, source filter and saved review state")
+for(const id of run('Object.keys(planInfo)')){
+ run('show('+JSON.stringify(id)+')')
+ const body=el('#modal').innerHTML
+ assert.ok(body.includes('投件資格')&&body.includes('提案要準備的事項')&&body.includes('class="official"'),id)
+}
+assert.ok(run('preparationView({...by("young"),preparation:"報名表 https://example.org/form"},[]).includes(\'href="https://example.org/form"\')'))
+run('edit("young")')
+assert.match(el('#modal').innerHTML,/name="preparation"/)
+assert.match(el('#modal').innerHTML,/name="qualification"/)
+console.log('All proposal fields and task links passed')
+run('show("young");dlg.toggleAttribute=()=>dlg.wide=!dlg.wide;const sizeBtn={setAttribute(){}};togglePlanSize(sizeBtn)')
+assert.equal(run('sizeBtn.textContent'),'返回側欄')
+run('togglePlanSize(sizeBtn)')
+assert.equal(run('sizeBtn.textContent'),'展開整頁')
