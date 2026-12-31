@@ -105,5 +105,5 @@ function migrate(d){
    ...(x.id==='eco'&&JSON.stringify(x.check)===JSON.stringify(original.check)&&!x.done?.length?{check:['保存報名回執與送出版本','追蹤決審入圍名單']}:{}),
    ...(x.evidence&&x.evidence!==original?.evidence?{note:[x.note,x.evidence].filter(Boolean).join('\n')}:{})}
  })
- return {...d,organized:true,rows:[...current.map(x=>applyStrategy(enrichPlan(x),d.log)),...catalog.assets.filter(x=>!seen.has(x.id))]}
+ return {...d,organized:true,rows:[...current.filter(x=>x.id!=='dream').map(x=>applyOperations(applyStrategy(enrichPlan(x),d.log))),...catalog.assets.filter(x=>!seen.has(x.id))]}
 }

@@ -40,6 +40,8 @@ async function save(e,id){
  if(opp(y)){
   if(y.official&&!/^https?:\/\//i.test(y.official))return alert('官網請使用 http 或 https 網址')
   y.profiled=true
+  if(!id&&!y.tags.length)y.tags=['資格待確認']
+  y.operationsRev=1
   y.review=(y.review||'').split('\n').map(v=>v.trim()).filter(Boolean)
   y.reviewDone=y.review.map((t,i)=>o.reviewDone?.includes((o.review||[]).indexOf(t))?i:-1).filter(i=>i>=0)
   if(!id&&!y.review.length)y.review=['確認本期收件期限與主辦方簡章','確認申請主體及公司登記要求','盤點交付內容與可用人力']
@@ -54,7 +56,7 @@ async function save(e,id){
 function removeRow(id){if(confirm('移至回收區？可從執行歷程還原。'))change(by(id),true)}
 function alerts(){pop('截止提醒','<p class="intro">顯示逾期及未來 30 天內的投件計畫。可匯出日曆，匯入個人行事曆後設定通知。</p>'+items(activePlans().filter(x=>x.due&&days(x)<=30),true),btn('匯出待辦日曆','ics()'))}
 function searchBox(){pop('搜尋專案','<input autofocus type="search" placeholder="搜尋任務、提案、簡報內文、負責人…" style="width:100%" oninput="results(this.value)"><div id="results"></div>');results('');dlg.querySelector('input').focus()}
-function results(q){query=q.trim().toLowerCase();const hits=master.map((t,i)=>query&&inTab(t,query)?tabCard(i,query):'').join('');$('#results').innerHTML=(hits?'<h3>文件總彙整</h3><div class="manualGrid">'+hits+'</div><h3>專案項目</h3>':'')+items(rows.filter(x=>[x.title,x.group,x.body,x.brief,x.official,...(x.review||[]),x.owner,x.type,x.status,x.url,x.note,sourceText(x),...(x.tags||[]),...(x.check||[]),...(x.comments||[]).map(y=>y.text),...(docs[x.doc]?.pages||[])].join(' ').toLowerCase().includes(query)))}
+function results(q){query=q.trim().toLowerCase();const hits=master.map((t,i)=>query&&inTab(t,query)?tabCard(i,query):'').join('');$('#results').innerHTML=(hits?'<h3>文件總彙整</h3><div class="manualGrid">'+hits+'</div><h3>專案項目</h3>':'')+items(rows.filter(x=>[x.title,x.group,x.body,x.brief,x.official,...(fits[x.id]||[]),x.id==="base"?operationsText:"",...(x.review||[]),x.owner,x.type,x.status,x.url,x.note,sourceText(x),...(x.tags||[]),...(x.check||[]),...(x.comments||[]).map(y=>y.text),...(docs[x.doc]?.pages||[])].join(' ').toLowerCase().includes(query)))}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!dlg.open){e.preventDefault();searchBox()}if(e.key==='Escape')document.body.classList.remove('menu')})
 function download(ext,text,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download='ShanMate-'+today()+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function backup(){pop('匯出與備份','<p class="desc">JSON 包含所有項目、逐頁文字與修改紀錄。附件保留參照，檔案本身需從項目中下載。日曆包含投件中的計畫截止日。</p><div class="tools">'+btn('完整 JSON','downloadJSON()')+btn('項目表 CSV','csv()')+btn('日曆 ICS','ics()')+'</div><div class="note">'+(local?'目前為離線副本，修改保存在此瀏覽器。':'資料儲存於私人網站。每次修改都能從「執行歷程」還原。')+'<br>資料依據總彙整、五份文件、七則專案對話的可讀內容及歷史公告，未收錄全部對話逐字稿與附件本體。截止日如有異動，請依主辦方最新公告更新。</div>')}

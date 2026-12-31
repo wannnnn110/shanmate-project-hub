@@ -76,12 +76,14 @@ function planDetail(x){
  ${property('folder','關聯資源',btn(links.length+' 份',"filterAssets('plan','"+id+"')",'link')+btn('加入資源',"newResource('"+id+"')",'link','plus'))}
  </div>
  ${pending?conditionsHTML(x):'<div class="prep"><h3>投件資格</h3><p class="desc">'+esc(conditionText(x))+'</p></div>'}
+ ${fitView(x)}
+ ${id==='base'&&operationsText?section('三重基地 · 營運計畫書全文','<p class="desc">'+esc(operationsText)+'</p>'):''}
  ${preparationView(x,links)}${strategyNote(x)}
  ${x.check?.length?section('執行清單 · '+(x.done?.length||0)+' / '+x.check.length,checkList(x.check,x.done,'tick'),stateOf(x)===2):''}
  ${section('提案內容與原文',proposal,applied(x))}
  ${section('相關文件與工作對話',connectionsView(x)+source+(children.length?items(children):'')+(by(x.ref)?item(by(x.ref)):''))}
  ${section('備註與狀態依據',[x.evidence,x.note].filter(Boolean).map(v=>'<p class="desc">'+esc(v)+'</p>').join(''))}
- ${!pending&&x.reviewDone?.length?section('評估紀錄',reviews):''}
+ ${!pending&&x.review?.length?section('評估紀錄',reviews):''}
  <div class="discuss"><h3>討論與筆記</h3>${comments}<form class="row" onsubmit="comment(event,'${id}')"><input name="comment" required placeholder="新增筆記或決議…" aria-label="新增筆記"><button class="btn">記錄</button></form></div>`
  pop(x.type+'　/　'+categories[stateOf(x)],detail)
  dlg.className='caseDrawer';dlg.removeAttribute?.('data-expanded')

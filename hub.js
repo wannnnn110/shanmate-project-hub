@@ -50,6 +50,7 @@ const product=[
 function architecture(){
  const groups=[['產品架構與研究',[1,2,3,4,5,6,7]],['競賽與計畫提案',[9,10,11,12,13,14]],['技術驗證與團隊筆記',[15,16,17]]]
  return `<section class="hero productBanner"><div class="sunLine">ShanMate</div><h2>選對路，找對人，平安下山。</h2><p>一趟行程，串起山友、領隊、接駁與留守人。</p></section>
+ <section class="panel"><h3>首年驗證計畫</h3><p>臺北大縱走測試能力判讀，新北山徑驗證轉乘共乘與留守，初階百岳依條件進行整合測試。藍牙位置接力仍在規劃驗證。</p><p>基礎安全服務免費，規劃由領隊與組織試用付費工作區。</p>${ext(operationsURL,'三重基地營運計畫書')}</section>
  <div class="productBlocks">${product.map(([t,lead,a,b,...tags],i)=>`<section class="core"><div><span class="coreNo">0${i+1}</span><h2>${t}</h2><div class="tools">${tags.map(t=>pill(t,'gray')).join('')}</div></div><div><h3>${lead}</h3><p>${a}</p><p>${b}</p></div></section>`).join('')}</div>
  <details class="panel citations"><summary>資料來源 <small>依主題分類</small></summary>
  ${groups.map(([name,ids])=>`<h3>${name}</h3><div class="tools">${ids.map(i=>btn(esc(master[i].title),'readTab('+i+')','btn','file')).join('')}</div>`).join('')}
