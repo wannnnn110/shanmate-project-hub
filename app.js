@@ -27,7 +27,7 @@ let month=(next()[0]?.due||today()).slice(0,7)
 function toast(t){clearTimeout(tm);$('#toast').textContent=t;$('#toast').hidden=false;tm=setTimeout(()=>$('#toast').hidden=true,2600)}
 async function init(){
  try{if(local){data=JSON.parse(localStorage.shanmate||'null')||data}
- else{let r=await fetch('/api',{cache:'no-store'});if(!r.ok)throw Error();rev=r.headers.get('etag')||'';data=(await r.json())||data}
+ else{let r=await fetch('/api',{cache:'no-store'});if(!r.ok)throw Error();rev=r.headers.get('x-rev')||'';data=(await r.json())||data}
  data=migrate(mergeLibrary(upgrade(data)));rows=data.rows;setRoute();month=(activePlans().find(x=>x.due&&!over(x))?.due||today()).slice(0,7);ready=true
   }catch{ready=false;data=migrate(mergeLibrary(upgrade(data)));rows=data.rows;setRoute()}
  render()
@@ -40,7 +40,7 @@ async function change(x,del=false,stay=false){
  if(!del)d.rows.unshift(...updates.filter(y=>!by(y.id)))
  try{
  if(local)localStorage.shanmate=JSON.stringify(d)
- else{let r=await fetch('/api',{method:'PUT',headers:{'content-type':'application/json','if-match':rev||'new'},body:JSON.stringify(d)});if(!r.ok)throw Error(r.status===409?'另一個視窗已更新。請保留輸入內容並重新整理。':'儲存失敗，請確認連線或資料大小。');rev=r.headers.get('etag')}
+ else{let r=await fetch('/api',{method:'PUT',headers:{'content-type':'application/json','x-rev':rev||'new'},body:JSON.stringify(d)});if(!r.ok)throw Error(r.status===409?'另一個視窗已更新。請保留輸入內容並重新整理。':'儲存失敗，請確認連線或資料大小。');rev=r.headers.get('x-rev')||''}
  const previousTop=dlg.scrollTop,opened=stay&&dlg.className==='caseDrawer'?[...(dlg.querySelectorAll?.('.subnote[open]')||[])].map(el=>el.querySelector('summary').textContent.split(' · ')[0]):[]
  data=d;rows=d.rows;if(batch)chosen.clear();if(del)chosen.delete(x.id);dlg.close();render();if(stay){show(x.id);if(opp(x)){for(const el of dlg.querySelectorAll?.('.subnote')||[])el.open=opened.includes(el.querySelector('summary').textContent.split(' · ')[0]);dlg.scrollTop=previousTop}}else toast('已'+action+' · '+(local?'此瀏覽器':'雲端同步完成'))
  }catch(e){alert(e.message);render()}finally{busy=false}
