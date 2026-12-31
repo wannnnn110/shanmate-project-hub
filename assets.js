@@ -60,7 +60,7 @@ function pickRelations(x,key){
  return `<details class="picker"><summary>${key==='planIds'?'投件計畫':'來源對話'}　<small>可複選 · 已選 <span>${active.size}</span></small></summary><div>${choices.map(y=>`<label><input name="${key}" type="checkbox" value="${y.id}" ${active.has(y.id)?'checked':''} onchange="this.closest('details').querySelector('summary span').textContent=this.closest('details').querySelectorAll('input:checked').length">${esc(y.title)}</label>`).join('')}</div></details>`
 }
 function assetFields(x){
- return `<label class="field">標籤<input name="tags" value="${esc((x.tags||[]).join('、'))}" placeholder="以逗號分隔，可自行新增"></label><div id="relations" ${docType(x)?'':'hidden'}>${pickRelations(x,'chatIds')}${pickRelations(x,'planIds')}</div>`
+ return `<label class="field">標籤<input name="tags" value="${esc((x.tags||[]).filter(t=>!opp(x)||!criteriaTag(t)).join('、'))}" placeholder="以逗號分隔，可自行新增"></label><div id="relations" ${docType(x)?'':'hidden'}>${pickRelations(x,'chatIds')}${pickRelations(x,'planIds')}</div>`
 }
 function batchEdit(){
  pop('整理 '+chosen.size+' 份資源',`<form id="batchAssets" onsubmit="saveBatch(event)"><p class="intro">為選取的資源加上標籤或關聯，保留現有設定。</p>${assetFields({type:'文件'})}</form>`,btn('取消','dlg.close()')+'<button class="primary" form="batchAssets">套用</button>')

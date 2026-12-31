@@ -40,6 +40,10 @@ async function save(e,id){
  if(opp(y)){
   if(y.official&&!/^https?:\/\//i.test(y.official))return alert('官網請使用 http 或 https 網址')
   y.profiled=true
+  if(fields.has('registration')){
+   if(y.maxTeam&&Number(y.minTeam)>Number(y.maxTeam))return alert('人數下限不可高於上限')
+   saveCriteria(y)
+  }
   if(!id&&!y.tags.length)y.tags=['資格待確認']
   y.operationsRev=1
   y.review=(y.review||'').split('\n').map(v=>v.trim()).filter(Boolean)

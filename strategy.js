@@ -82,7 +82,7 @@ function applyStrategy(x,history){
  return y
 }
 function conditionText(x){
- return x.qualification?.trim()||({hack:"待核對當屆參賽身分、團隊人數與公私協作要求。",sat:"待核對參賽組別、成員身分及衛星技術使用門檻。",soc:"待核對社會企業組別的組織登記及營運年限。",cht:"待核對智慧創新應用組的團隊資格與指定通訊技術。",eco:"已報名概念設計組，須依當屆規章核對參賽身分與作品階段。"})[x.id]||eligibility[x.id]||strategy[x.id]?.[2]||(planInfo[x.id]?"待核對："+planInfo[x.id].review.join("；"):"")||'核對本屆簡章中的申請主體、公司登記、團隊人數及必要證明。'
+ return x.qualification?.trim()||({base:"第四期須符合 SDGs 或以創新服務改善社會問題，另滿足四種途徑之一。未設公司者可用一名 18–40 歲成員的資格申請；亦可查核新北設籍、居住、就業或就學等途徑。",young:"116 年須為具中華民國國籍的 18–35 歲青年，3–6 人組隊，至少 2/3 符合指定培訓或校薦，至少 1/3 具合格外語證明，人數均向上取整。",hack:"待核對當屆參賽身分、團隊人數與公私協作要求。",sat:"待核對參賽組別、成員身分及衛星技術使用門檻。",soc:"待核對社會企業組別的組織登記及營運年限。",cht:"待核對智慧創新應用組的團隊資格與指定通訊技術。",eco:"概念組接受具中華民國國籍者以個人或團體等身分參賽，須為 2025 年 1 月 1 日後提出的原創作品，同一作品限投一組。"})[x.id]||eligibility[x.id]||strategy[x.id]?.[2]||(planInfo[x.id]?"待核對："+planInfo[x.id].review.join("；"):"")||'核對本屆簡章中的申請主體、公司登記、團隊人數及必要證明。'
 }
 function conditionsHTML(x,inline=false){
  const list=(x.review||[]).map((t,i)=>`<label class="reviewLine"><input type="checkbox" ${x.reviewDone?.includes(i)?'checked':''} onchange="toggleReview('${x.id}',${i},${inline})"><span>${esc(t)}</span></label>`).join('')

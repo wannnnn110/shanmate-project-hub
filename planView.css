@@ -18,3 +18,5 @@ dialog.caseDrawer[data-expanded]{width:100vw;inset:0}
 .prep .btn{white-space:normal;text-align:left;height:auto;margin-left:5px}
 .caseDrawer .sizeToggle{white-space:nowrap}
 @media(max-width:560px){.caseDrawer .dh{gap:10px}.caseDrawer .dh h2{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}}
+
+.fitLabel{display:block;color:#2f6649;font-size:12px;margin-bottom:3px}

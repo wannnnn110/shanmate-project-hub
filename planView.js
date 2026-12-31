@@ -42,7 +42,7 @@ function planContent(groupRows){
   return `<article class="entry" data-case="${x.id}" draggable="true" ondragstart="draggedPlan='${x.id}';event.dataTransfer.setData('text/plain',draggedPlan)" ondragend="draggedPlan=''">
   <button class="deadlineIcon" title="${esc(x.due?fmt(x.due):'未提供截止日')}" onclick="${inline?"jumpToPlan('"+x.id+"')":open}">${dateIcon(x)}</button>
   <button class="entryTitle" onclick="${open}"><b>${esc(x.title)}</b><span class="tags">${tagHTML(x)}</span></button>
-  <button class="brief" onclick="${open}">${esc(x.brief||'尚未填寫簡介')}</button>
+  <button class="brief" onclick="${open}">${fits[x.id]?'<strong class="fitLabel">'+fits[x.id][0]+'</strong> ':''}${esc(x.brief||'尚未填寫簡介')}</button>
   <div class="statusCell">${planSelect(x)}${extra?'<small>'+esc(extra)+'</small>':''}</div>
   <div class="siteCell">${siteAnchor(x)}${ico('pen','編輯 '+esc(x.title),"edit('"+x.id+"')")}</div>${stateOf(x)===4&&(inline||mode===4&&!boardMode)?conditionsHTML(x,true):''}</article>`
  }
@@ -93,7 +93,7 @@ function planDetail(x){
 }
 function planFields(x,field){
  x={...x,qualification:conditionText(x),preparation:preparationText(x)}
- return `<div class="caseFields"><label class="field">投件資格<textarea name="qualification" rows="3">${esc(x.qualification)}</textarea></label><label class="field">提案要準備的事項（每行一項，可在行末附網址）<textarea name="preparation" rows="5" placeholder="提案簡報 https://…">${esc(x.preparation)}</textarea></label>${field('brief','簡介',2)}${field('official','官網或主辦單位網址','url','placeholder="https://"')}<label class="field">待確認項目（每行一項）<textarea name="review" rows="4">${esc((x.review||[]).join('\n'))}</textarea></label></div>`
+ return `<div class="caseFields">${criteriaFields(x)}<label class="field">投件資格<textarea name="qualification" rows="3">${esc(x.qualification)}</textarea></label><label class="field">提案要準備的事項（每行一項，可在行末附網址）<textarea name="preparation" rows="5" placeholder="提案簡報 https://…">${esc(x.preparation)}</textarea></label>${field('brief','簡介',2)}${field('official','官網或主辦單位網址','url','placeholder="https://"')}<label class="field">待確認項目（每行一項）<textarea name="review" rows="4">${esc((x.review||[]).join('\n'))}</textarea></label></div>`
 }
 
 function togglePlanSize(button){

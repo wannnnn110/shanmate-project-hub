@@ -7,3 +7,11 @@ fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recurs
 fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json')
 fs.writeFileSync('dist/server/index.js','const HTML='+JSON.stringify(html)+';\n'+read('server.mjs'))
 fs.writeFileSync('dist/ShanMate.html',html)
+// 靜態版（GitHub Pages 用）：不連伺服器、不用儲存空間，編輯只保存在各自瀏覽器的 localStorage，不支援上傳檔案。
+const online="const local=location.protocol==='file:'"
+if(!html.includes(online))throw Error('static build: local switch not found')
+fs.mkdirSync('docs',{recursive:true})
+// 版本戳記只到日期，方便確認 Pages 是否已更新，同一天重建不會產生多餘差異。
+const stamp='<meta name="static-build" content="'+new Date(Date.now()+28800000).toISOString().slice(0,10)+'">'
+fs.writeFileSync('docs/index.html',html.replace(online,()=>'const local=true').replace('<meta charset=utf-8>',m=>m+stamp))
+fs.writeFileSync('docs/.nojekyll','')

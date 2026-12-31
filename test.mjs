@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import worker from './dist/server/index.js'
 let objects=new Map()
 const BUCKET={get:k=>objects.get(k),put:async(k,body,o)=>{
+ const text=await new Response(body).text() // 先讀完內容，條件比對與寫入才會像 R2 一樣不可分割
  if(o&&(objects.has(k)?objects.get(k).etag!==o.onlyIf.etagMatches:!o.onlyIf.etagDoesNotMatch))return null
- const etag=crypto.randomUUID(),v={body:await new Response(body).text(),etag,httpEtag:'"'+etag+'"'}
+ const etag=crypto.randomUUID(),v={body:text,etag,httpEtag:'"'+etag+'"'}
  objects.set(k,v);return v
 }}
 const fetch=(path,opts)=>worker.fetch(new Request('https://test.local'+path,opts),{BUCKET})
@@ -230,3 +231,37 @@ run('show("young");dlg.toggleAttribute=()=>dlg.wide=!dlg.wide;const sizeBtn={set
 assert.equal(run('sizeBtn.textContent'),'返回側欄')
 run('togglePlanSize(sizeBtn)')
 assert.equal(run('sizeBtn.textContent'),'展開整頁')
+// 存檔版本比對：x-rev、手機弱 ETag（W/"…"）、兩端同時編輯
+{
+ const saved=objects.get('workspace.json');objects.delete('workspace.json')
+ const put=(headers,rows)=>fetch('/api',{method:'PUT',headers:{'content-type':'application/json',...headers},body:JSON.stringify({rows,log:[]})})
+ const first=await fetch('/api');assert.equal(first.headers.get('x-rev'),'new')
+ let r=await put({'x-rev':'new'},[{id:'a'}]);assert.equal(r.status,200)
+ assert.equal((await put({'x-rev':'new'},[{id:'dup'}])).status,409)
+ const rev1=r.headers.get('x-rev');assert.equal('"'+rev1+'"',r.headers.get('etag'))
+ r=await put({'x-rev':rev1},[{id:'b'}]);assert.equal(r.status,200)
+ assert.equal((await put({'x-rev':rev1},[{id:'stale'}])).status,409)
+ const weak='W/'+r.headers.get('etag')
+ r=await put({'if-match':weak},[{id:'c'}]);assert.equal(r.status,200)
+ assert.equal((await put({'if-match':weak},[{id:'stale'}])).status,409)
+ const get=await fetch('/api'),rev=get.headers.get('x-rev')
+ const both=await Promise.all([put({'x-rev':rev},[{id:'one'}]),put({'x-rev':rev},[{id:'two'}])])
+ assert.deepEqual(both.map(x=>x.status).sort(),[200,409])
+ const winner=['one','two'][both.findIndex(x=>x.status===200)]
+ assert.equal((await (await fetch('/api')).json()).rows[0].id,winner)
+ assert.equal((await put({},[{id:'none'}])).status,400)
+ objects.set('workspace.json',saved)
+ console.log('Save revision: first create, x-rev, weak ETag, stale and concurrent writes passed')
+}
+
+const migrated=run('migrate(mergeLibrary(upgrade({rows:seed,log:[]}))).rows.filter(opp)')
+assert.equal(migrated.length,42)
+assert.ok(!migrated.some(x=>x.id==='dream'))
+assert.equal(migrated.find(x=>x.id==='ustart').status,'暫緩')
+for(const id of ['eco','base','young','mw'])assert.equal(migrated.find(x=>x.id===id).status,'準備中')
+const reviews=migrated.filter(x=>['準備中','待評估','待查證'].includes(x.status))
+assert.equal(reviews.length,24)
+for(const x of reviews)assert.ok(run('fitView(by("'+x.id+'")).includes("投件評估")'),x.id)
+assert.equal(run('applyOperations({...by("eco"),status:"已投稿"}).status'),'已投稿')
+console.log('42 plans and 24 assessments verified')
+assert.equal(run('(()=>{const y={tags:["SDG"],registration:"需成立公司",minTeam:"3",maxTeam:"6",subject:"交通"};saveCriteria(y);return y.tags.join("/")})()'),'SDG/需成立公司/人數限制 3–6 人/需與交通相關')

@@ -27,7 +27,7 @@ const fits={
  sbtr:['有企業場域再投','以山村接駁業者為試點，對照人工配車時間、完成單量、變動成本及繞行里程。','查當年度受理、企業所在地、自籌款與核銷項目。']
 }
 const ruleTags={
- young:['人數限制 3–6 人','需與永續發展目標相關'],eco:['需與環境永續相關'],sat:['人數限制 2–6 人','需與衛星數位應用相關'],cht:['人數限制 1–6 人'],base:['需與 SDGs 或社會創新相關'],mw:['需與永續實踐相關'],ustart:['115 年至少 3 人'],mtk:['2026 年至少 2 人','需與臺灣社會問題相關'],ifprize:['需與 SDGs 及設計相關'],sport:['需與適應運動相關'],sbir:['需企業或商業登記'],siir:['需公司、有限合夥或商業登記'],siti:['需臺北市登記'],tiip:['公司資格待確認'],boost:['公司資格待確認'],ntu:['需成立公司'],hack:['需與智慧農業及安全永續相關']
+ young:['人數限制 3–6 人','需與永續發展目標相關'],eco:['需與環境永續相關'],sat:['人數限制 2–6 人','需與衛星數位應用相關'],cht:['人數限制 1–6 人'],base:['需與 SDGs 或社會創新相關'],mw:['需與永續實踐相關'],ustart:['115 年至少 3 人'],mtk:['2026 年至少 2 人','需與臺灣社會問題相關'],ifprize:['需與 SDGs 及設計相關'],sport:['需與適應運動相關'],sbir:['需企業或商業登記'],siir:['需公司／有限合夥／商業登記'],siti:['需臺北市登記'],tiip:['公司資格待確認'],boost:['公司資格待確認'],ntu:['需成立公司'],hack:['需與智慧農業及安全永續相關']
 }
 function applyOperations(x){
  if(!opp(x)||x.operationsRev)return x
@@ -43,4 +43,23 @@ function fitView(x){
  const f=fits[x.id]
  if(!f)return ''
  return '<section class="prep"><h3>投件評估 · '+f[0]+'</h3><p>'+f[1]+'</p><strong>送件前確認</strong><p>'+f[2]+'</p>'+ext(operationsURL,'營運計畫書')+'</section>'
+}
+
+function criteriaTag(t){
+ return /^(需成立公司$|需公司或商業登記$|資格待確認$|人數限制 |至少 \d+ 人$|至多 \d+ 人$|需與.+相關$)/.test(t)
+}
+function criteriaFields(x){
+ const tags=x.tags||[]
+ const team=tags.find(t=>/^(人數限制 |至少 |至多 )/.test(t))||''
+ const nums=team.match(/\d+/g)||[]
+ const topic=tags.find(t=>/^需與.+相關$/.test(t))||''
+ const legal=['','需成立公司','需公司或商業登記','資格待確認']
+ const input=(name,title,v)=>'<label class="field">'+title+'<input name="'+name+'" type="number" min="1" step="1" value="'+(v||'')+'"></label>'
+ return '<div class="pair"><label class="field">登記條件<select name="registration">'+legal.map(t=>'<option value="'+t+'" '+(tags.includes(t)?'selected':'')+'>'+(t||'不另標示')+'</option>').join('')+'</select></label><label class="field">指定主題<input name="subject" placeholder="選填，例如永續交通" value="'+esc(topic.slice(2,-2))+'"></label></div><div class="pair">'+input('minTeam','最少人數',team.startsWith('至多')?'':nums[0])+input('maxTeam','最多人數',team.startsWith('至少')?'':nums.at(-1))+'</div>'
+}
+function saveCriteria(y){
+ const {registration,minTeam:a,maxTeam:b,subject}=y
+ const limit=a&&b?'人數限制 '+a+(a===b?'':'–'+b)+' 人':a?'至少 '+a+' 人':b?'至多 '+b+' 人':''
+ y.tags=unique([...y.tags.filter(t=>!criteriaTag(t)),registration,limit,subject?.trim()?'需與'+subject.trim()+'相關':''])
+ for(const k of ['registration','minTeam','maxTeam','subject'])delete y[k]
 }
