@@ -82,14 +82,14 @@ function applyStrategy(x,history){
  return y
 }
 function conditionText(x){
- return strategy[x.id]?.[2]||eligibility[x.id]||'核對本屆簡章中的申請主體、公司登記、團隊人數及必要證明。'
+ return x.qualification?.trim()||({hack:"待核對當屆參賽身分、團隊人數與公私協作要求。",sat:"待核對參賽組別、成員身分及衛星技術使用門檻。",soc:"待核對社會企業組別的組織登記及營運年限。",cht:"待核對智慧創新應用組的團隊資格與指定通訊技術。",eco:"已報名概念設計組，須依當屆規章核對參賽身分與作品階段。"})[x.id]||eligibility[x.id]||strategy[x.id]?.[2]||(planInfo[x.id]?"待核對："+planInfo[x.id].review.join("；"):"")||'核對本屆簡章中的申請主體、公司登記、團隊人數及必要證明。'
 }
 function conditionsHTML(x,inline=false){
  const list=(x.review||[]).map((t,i)=>`<label class="reviewLine"><input type="checkbox" ${x.reviewDone?.includes(i)?'checked':''} onchange="toggleReview('${x.id}',${i},${inline})"><span>${esc(t)}</span></label>`).join('')
- return `<div class="conditions ${inline?'onList':''}"><div class="rule"><b>投件條件</b><p>${esc(conditionText(x))}</p></div><div class="checkItems"><b>待確認項目</b>${list||btn('新增待確認項目',"edit('"+x.id+"')",'link','plus')}</div></div>`
+ return `<div class="conditions ${inline?'onList':''}"><div class="rule"><b>${inline?"投件條件":"投件資格"}</b><p>${esc(conditionText(x))}</p></div><div class="checkItems"><b>待確認項目</b>${list||btn('新增待確認項目',"edit('"+x.id+"')",'link','plus')}</div></div>`
 }
 function strategyNote(x){
  const s=strategy[x.id]
  if(!s)return ''
- return `<div class="decision">${stateOf(x)===4?'':'<p>'+esc(s[2])+'</p>'}<p>${esc(s[3])}</p>${sharedMaterials[x.id]?'<p>共用提案素材 · '+esc(sharedMaterials[x.id])+'</p>':''}<a target="_blank" rel="noopener noreferrer" href="${strategyUrl}">2026/12/28 投件盤點 ${I('arrow')}</a></div>`
+ return `<div class="decision">${(stateOf(x)===4||conditionText(x)===s[2])?'':'<p>'+esc(s[2])+'</p>'}<p>${esc(s[3])}</p>${sharedMaterials[x.id]?'<p>共用提案素材 · '+esc(sharedMaterials[x.id])+'</p>':''}<a target="_blank" rel="noopener noreferrer" href="${strategyUrl}">2026/12/28 投件盤點 ${I('arrow')}</a></div>`
 }

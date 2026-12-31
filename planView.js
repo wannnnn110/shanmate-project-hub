@@ -75,7 +75,8 @@ function planDetail(x){
  ${property('flag','目前進度',esc([stepLabel(x),x.owner,x.date?'紀錄 '+fmt(x.date):'',x.percent!==''&&x.percent!=null?x.percent+'%':''].filter(Boolean).join(' · ')))}
  ${property('folder','關聯資源',btn(links.length+' 份',"filterAssets('plan','"+id+"')",'link')+btn('加入資源',"newResource('"+id+"')",'link','plus'))}
  </div>
- ${pending?conditionsHTML(x):''}${strategyNote(x)}
+ ${pending?conditionsHTML(x):'<div class="prep"><h3>投件資格</h3><p class="desc">'+esc(conditionText(x))+'</p></div>'}
+ ${preparationView(x,links)}${strategyNote(x)}
  ${x.check?.length?section('執行清單 · '+(x.done?.length||0)+' / '+x.check.length,checkList(x.check,x.done,'tick'),stateOf(x)===2):''}
  ${section('提案內容與原文',proposal,applied(x))}
  ${section('相關文件與工作對話',connectionsView(x)+source+(children.length?items(children):'')+(by(x.ref)?item(by(x.ref)):''))}
@@ -83,11 +84,30 @@ function planDetail(x){
  ${!pending&&x.reviewDone?.length?section('評估紀錄',reviews):''}
  <div class="discuss"><h3>討論與筆記</h3>${comments}<form class="row" onsubmit="comment(event,'${id}')"><input name="comment" required placeholder="新增筆記或決議…" aria-label="新增筆記"><button class="btn">記錄</button></form></div>`
  pop(x.type+'　/　'+categories[stateOf(x)],detail)
- dlg.className='caseDrawer'
+ dlg.className='caseDrawer';dlg.removeAttribute?.('data-expanded')
  dlg.setAttribute?.('aria-label',x.title)
  const head=dlg.querySelector('.dh')
- head.insertAdjacentHTML?.('afterbegin',btn('編輯',"edit('"+id+"')",'link','pen'))
+ head.insertAdjacentHTML?.('afterbegin',btn('展開整頁','togglePlanSize(this)','btn sizeToggle')+btn('編輯',"edit('"+id+"')",'link','pen'))
 }
 function planFields(x,field){
- return `<div class="caseFields">${field('brief','簡介',2)}${field('official','官網或主辦單位網址','url','placeholder="https://"')}<label class="field">待確認項目（每行一項）<textarea name="review" rows="4">${esc((x.review||[]).join('\n'))}</textarea></label></div>`
+ x={...x,qualification:conditionText(x),preparation:preparationText(x)}
+ return `<div class="caseFields"><label class="field">投件資格<textarea name="qualification" rows="3">${esc(x.qualification)}</textarea></label><label class="field">提案要準備的事項（每行一項，可在行末附網址）<textarea name="preparation" rows="5" placeholder="提案簡報 https://…">${esc(x.preparation)}</textarea></label>${field('brief','簡介',2)}${field('official','官網或主辦單位網址','url','placeholder="https://"')}<label class="field">待確認項目（每行一項）<textarea name="review" rows="4">${esc((x.review||[]).join('\n'))}</textarea></label></div>`
+}
+
+function togglePlanSize(button){
+ const full=dlg.toggleAttribute('data-expanded')
+ button.textContent=full?'返回側欄':'展開整頁'
+ button.setAttribute('aria-pressed',String(full))
+}
+function preparationText(x){
+ const items=[...(x.check||[]),...(planInfo[x.id]?.review||[]).slice(1),strategy[x.id]?.[3]]
+ return x.preparation?.trim()||unique(items.filter(Boolean)).join('\n')||'整理提案摘要、執行時程與團隊分工\n核對報名表及附件格式'
+}
+function preparationView(x,links){
+ const tasks=preparationText(x).split('\n').filter(t=>t.trim()).map(t=>{
+ const url=t.match(/https?:\/\/[^\s]+/i)?.[0]
+ return '<li>'+esc(url?t.replace(url,''):t)+(url?ext(url,'開啟連結'):'')+'</li>'
+ }).join('')
+ const refs=links.filter(a=>/^https?:\/\//i.test(a.url)).map(a=>ext(a.url,esc(a.title)))
+ return '<div class="prep"><h3>提案要準備的事項</h3><small>依專案紀錄整理，必備文件以當期簡章為準</small><ul>'+tasks+'</ul><div class="tools">'+siteAnchor(x)+relatedTab(x)+(x.url!==x.official?ext(x.url,'原始資料'):'')+unique(refs).slice(0,4).join('')+'</div></div>'
 }
