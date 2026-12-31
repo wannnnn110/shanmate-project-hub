@@ -11,5 +11,7 @@ fs.writeFileSync('dist/ShanMate.html',html)
 const online="const local=location.protocol==='file:'"
 if(!html.includes(online))throw Error('static build: local switch not found')
 fs.mkdirSync('docs',{recursive:true})
-fs.writeFileSync('docs/index.html',html.replace(online,()=>'const local=true'))
+// 版本戳記只到日期，方便確認 Pages 是否已更新，同一天重建不會產生多餘差異。
+const stamp='<meta name="static-build" content="'+new Date(Date.now()+28800000).toISOString().slice(0,10)+'">'
+fs.writeFileSync('docs/index.html',html.replace(online,()=>'const local=true').replace('<meta charset=utf-8>',m=>m+stamp))
 fs.writeFileSync('docs/.nojekyll','')

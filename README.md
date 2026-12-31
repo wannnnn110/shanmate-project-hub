@@ -28,6 +28,9 @@ npm run dev
 
 ## 資料與部署
 
-- 內含私人對話、文件連結、照片與投件資料。請維持私人權限，勿直接開啟 GitHub Pages 或公開分享建置結果。
+- 這個儲存庫已公開，並以 GitHub Pages 提供靜態版：<https://wannnnn110.github.io/shanmate-project-hub/>。Pages 讀取 `main` 分支的 `docs/`，推送到 `main` 後會自動更新。
+- 靜態版不連伺服器、沒有儲存空間。編輯只保存在各自瀏覽器的 localStorage，不會同步給其他人，也不支援上傳檔案。
+- 修改內容後先執行 `node build.mjs` 重新產生 `docs/index.html`，再連同原始檔一起提交，否則網站內容不會改變。
+- 儲存庫內容與歷史版本任何人都能讀取。新增資料前請確認不含私人對話、聯絡方式或不宜公開的文件連結。
 - Git 追蹤程式及內建資料。正式網站後續編輯的資料和上傳附件由網站的 BUCKET 儲存，未包含在 Git 歷史中。推送到 GitHub 不會自動更新正式網站。
 - 正式站使用代管平台的存取控制。`dist/server/index.js` 需要綁定相容 R2 的 BUCKET。若另行部署，須先為頁面、API 與附件路徑配置身分驗證。請勿將金鑰或正式資料匯出檔加入 Git。
